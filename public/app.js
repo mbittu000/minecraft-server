@@ -140,19 +140,26 @@ async function pollTunnel() {
             btnCopy.style.display = 'none';
             hintText.textContent = 'Click to associate this server with a tunnel account (Free).';
         } else if (data.status === 'online') {
-            addressText.textContent = data.address;
-            btnClaim.style.display = 'none';
-            btnCopy.style.display = 'inline-flex';
-            hintText.textContent = 'Share this address with players so they can join!';
+            if (data.address === 'ADD_TUNNEL') {
+                addressText.textContent = 'Mapping required...';
+                btnClaim.style.display = 'none';
+                btnCopy.style.display = 'none';
+                hintText.innerHTML = 'Agent online! Now <a href="https://playit.gg/account/agents" target="_blank" style="color: #6d5dfc; text-decoration: underline;">add a Tunnel mapping</a> (Minecraft Bedrock, UDP 19132) in your Playit.gg account.';
+            } else {
+                addressText.textContent = data.address;
+                btnClaim.style.display = 'none';
+                btnCopy.style.display = 'inline-flex';
+                hintText.textContent = 'Share this address with players so they can join!';
 
-            // Setup copy action
-            btnCopy.onclick = () => {
-                navigator.clipboard.writeText(data.address).then(() => {
-                    showToast('IP copied to clipboard!', 'success');
-                }).catch(err => {
-                    showToast('Failed to copy', 'error');
-                });
-            };
+                // Setup copy action
+                btnCopy.onclick = () => {
+                    navigator.clipboard.writeText(data.address).then(() => {
+                        showToast('IP copied to clipboard!', 'success');
+                    }).catch(err => {
+                        showToast('Failed to copy', 'error');
+                    });
+                };
+            }
         } else if (data.status === 'starting') {
             addressText.textContent = 'Connecting tunnel...';
             btnClaim.style.display = 'none';

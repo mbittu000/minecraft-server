@@ -720,7 +720,7 @@ app.get('/api/tunnel/status', (req, res) => {
 
         // Check for claim/setup link
         const claimMatch = logs.match(/https:\/\/[a-zA-Z0-9.-]+\/claim\/[a-zA-Z0-9]+/);
-        if (claimMatch && !logs.includes('Tunnel running')) {
+        if (claimMatch && !logs.toLowerCase().includes('tunnel running')) {
             return res.json({
                 status: 'unclaimed',
                 claimUrl: claimMatch[0],
@@ -729,14 +729,26 @@ app.get('/api/tunnel/status', (req, res) => {
         }
 
         // Check if running and grab the address
-        if (logs.includes('Tunnel running') || logs.includes('Registered tunnel')) {
+        if (logs.toLowerCase().includes('tunnel running') || logs.includes('Registered tunnel')) {
             // Parse allocated address from tunnel log output
+            // New playit agent might show: "tunnel running, 1 tunnels registered" 
+            // but it doesn't always show the public address in the text logs.
             const addressMatch = logs.match(/([a-zA-Z0-9-]+\.[a-zA-Z0-9-]+\.[a-zA-Z0-9-]+:\d+)/);
+
             if (addressMatch) {
                 return res.json({
                     status: 'online',
                     claimUrl: null,
                     address: addressMatch[1]
+                });
+            }
+
+            // Detect if claimed but no tunnels added
+            if (logs.includes('0 tunnels registered')) {
+                return res.json({
+                    status: 'online',
+                    claimUrl: null,
+                    address: 'ADD_TUNNEL'
                 });
             }
 
