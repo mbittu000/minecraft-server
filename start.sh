@@ -6,16 +6,36 @@ BACKUP_DIR="/opt/minecraft/backups"
 DATA_DIR="/data"
 LOG_FILE="/opt/minecraft/server/server.log"
 TUNNEL_LOG="/opt/minecraft/tunnel.log"
-BDS_VERSION="1.21.51.02"
+BDS_VERSION="1.26.1.1"
 BDS_ZIP="bedrock-server-${BDS_VERSION}.zip"
+VERSION_FILE="$MC_DIR/VERSION"
 UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
 
 echo "========================================="
 echo "  Minecraft Bedrock Server for HF Spaces"
 echo "========================================="
 
-# ---- Download BDS at runtime if not present ----
+# ---- Download BDS at runtime if not present or version mismatch ----
+SHOULD_DOWNLOAD=false
 if [ ! -f "$MC_DIR/bedrock_server" ]; then
+    SHOULD_DOWNLOAD=true
+elif [ -f "$VERSION_FILE" ]; then
+    CURRENT_VERSION=$(cat "$VERSION_FILE")
+    if [ "$CURRENT_VERSION" != "$BDS_VERSION" ]; then
+        echo "[INFO] Version mismatch (Current: $CURRENT_VERSION, Target: $BDS_VERSION). Wiping for update..."
+        rm -rf "$MC_DIR"
+        mkdir -p "$MC_DIR"
+        SHOULD_DOWNLOAD=true
+    fi
+else
+    # Binary exists but no version file, assume old version and update
+    echo "[INFO] Binary exists but no version tracker found. Updating to v${BDS_VERSION}..."
+    rm -rf "$MC_DIR"
+    mkdir -p "$MC_DIR"
+    SHOULD_DOWNLOAD=true
+fi
+
+if [ "$SHOULD_DOWNLOAD" = true ]; then
     echo "[INFO] Downloading Bedrock Dedicated Server v${BDS_VERSION}..."
     echo "Starting download at $(date)" > /opt/minecraft/public/download.log
     
@@ -53,6 +73,9 @@ if [ ! -f "$MC_DIR/bedrock_server" ]; then
     unzip -o "/tmp/${BDS_ZIP}" -d "$MC_DIR" >> /opt/minecraft/public/download.log 2>&1
     rm -f "/tmp/${BDS_ZIP}"
     chmod +x "$MC_DIR/bedrock_server"
+    
+    # Save the version we just downloaded
+    echo "$BDS_VERSION" > "$VERSION_FILE"
     
     echo "[INFO] BDS downloaded and extracted successfully!" | tee -a /opt/minecraft/public/download.log
 fi
