@@ -148,7 +148,7 @@ sleep 5
 if [ -f "/opt/minecraft/tunnel-agent" ]; then
     echo "[INFO] Starting UDP tunnel..."
     cd /opt/minecraft
-    ./tunnel-agent > "$TUNNEL_LOG" 2>&1 &
+    ./tunnel-agent -s --secret_path /opt/minecraft/tunnel-config/tunnel.toml start > "$TUNNEL_LOG" 2>&1 &
     echo "[INFO] Tunnel started (PID $!)"
 else
     echo "[WARN] Tunnel agent not found, skipping"
