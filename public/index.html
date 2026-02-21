@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⛏️ Minecraft Bedrock Server Manager</title>
+    <meta name="description"
+        content="Web-based Minecraft Bedrock Dedicated Server manager running on Hugging Face Spaces">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-left">
+            <div class="logo">⛏️</div>
+            <div>
+                <h1 class="header-title">Bedrock Server</h1>
+                <p class="header-subtitle">Minecraft Management Dashboard</p>
+            </div>
+        </div>
+        <div class="header-right">
+            <div class="status-indicator" id="serverStatusBadge">
+                <span class="status-dot"></span>
+                <span class="status-text">Checking...</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main">
+        <!-- Stats Bar -->
+        <div class="stats-bar" id="statsBar">
+            <div class="stat-card">
+                <div class="stat-icon">👥</div>
+                <div class="stat-info">
+                    <span class="stat-value" id="playerCount">0</span>
+                    <span class="stat-label">Players</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">💾</div>
+                <div class="stat-info">
+                    <span class="stat-value" id="ramUsage">-</span>
+                    <span class="stat-label">RAM Used</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🌍</div>
+                <div class="stat-info">
+                    <span class="stat-value" id="worldSize">-</span>
+                    <span class="stat-label">World Size</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">⏱️</div>
+                <div class="stat-info">
+                    <span class="stat-value" id="uptime">-</span>
+                    <span class="stat-label">Uptime</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Connection Info Banner -->
+        <div class="connection-banner" id="connectionBanner" style="display: none;">
+            <div class="connection-icon">🌐</div>
+            <div class="connection-details">
+                <h3 id="connectionTitle">Server Address</h3>
+                <div class="connection-address-row">
+                    <code id="serverAddress">Loading tunnel status...</code>
+                    <button class="btn btn-primary btn-sm" id="btnCopyAddress" style="display: none;">Copy</button>
+                    <a href="#" target="_blank" class="btn btn-warning btn-sm" id="btnClaimTunnel"
+                        style="display: none;">Claim Server</a>
+                </div>
+                <p class="connection-hint" id="connectionHint">Share this address with players so they can join!</p>
+            </div>
+        </div>
+
+        <!-- Tab Navigation -->
+        <nav class="tabs">
+            <button class="tab active" data-tab="console">🖥️ Console</button>
+            <button class="tab" data-tab="controls">🎮 Controls</button>
+            <button class="tab" data-tab="backups">📦 Backups</button>
+            <button class="tab" data-tab="files">📁 Files</button>
+            <button class="tab" data-tab="properties">⚙️ Properties</button>
+            <button class="tab" data-tab="players">👤 Players</button>
+        </nav>
+
+        <!-- Tab Content -->
+        <div class="tab-content">
+
+            <!-- Console Tab -->
+            <div class="tab-panel active" id="tab-console">
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>Server Console</h2>
+                        <button class="btn btn-ghost" onclick="clearConsole()">Clear</button>
+                    </div>
+                    <div class="console-output" id="consoleOutput">
+                        <div class="console-welcome">Connecting to server console...</div>
+                    </div>
+                    <div class="console-input-row">
+                        <span class="console-prompt">❯</span>
+                        <input type="text" id="consoleInput" class="console-input"
+                            placeholder="Type a command (e.g. list, help, say hello)" autocomplete="off">
+                        <button class="btn btn-primary" onclick="sendConsoleCommand()">Send</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Controls Tab -->
+            <div class="tab-panel" id="tab-controls">
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>Server Controls</h2>
+                    </div>
+                    <div class="controls-grid">
+                        <div class="control-card">
+                            <div class="control-icon">▶️</div>
+                            <h3>Start Server</h3>
+                            <p>Start the Bedrock Dedicated Server</p>
+                            <button class="btn btn-success" onclick="serverAction('start')" id="btnStart">Start</button>
+                        </div>
+                        <div class="control-card">
+                            <div class="control-icon">⏹️</div>
+                            <h3>Stop Server</h3>
+                            <p>Gracefully stop the server</p>
+                            <button class="btn btn-danger" onclick="serverAction('stop')" id="btnStop">Stop</button>
+                        </div>
+                        <div class="control-card">
+                            <div class="control-icon">🔄</div>
+                            <h3>Restart Server</h3>
+                            <p>Stop then start the server</p>
+                            <button class="btn btn-warning" onclick="serverAction('restart')"
+                                id="btnRestart">Restart</button>
+                        </div>
+                        <div class="control-card">
+                            <div class="control-icon">📢</div>
+                            <h3>Broadcast Message</h3>
+                            <p>Send a message to all players</p>
+                            <div class="control-input-row">
+                                <input type="text" id="broadcastMsg" class="input" placeholder="Message...">
+                                <button class="btn btn-primary" onclick="broadcast()">Send</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Backups Tab -->
+            <div class="tab-panel" id="tab-backups">
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>World Backups</h2>
+                        <button class="btn btn-primary" onclick="createBackup()" id="btnBackup">
+                            📦 Create Backup
+                        </button>
+                    </div>
+                    <div class="backup-list" id="backupList">
+                        <div class="empty-state">Loading backups...</div>
+                    </div>
+                </div>
+
+                <div class="panel" style="margin-top: 1rem;">
+                    <div class="panel-header">
+                        <h2>Worlds</h2>
+                    </div>
+                    <div class="world-list" id="worldList">
+                        <div class="empty-state">Loading worlds...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Files Tab -->
+            <div class="tab-panel" id="tab-files">
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>File Manager</h2>
+                        <div class="file-actions">
+                            <button class="btn btn-ghost" onclick="navigateFiles('')">🏠 Root</button>
+                            <button class="btn btn-ghost" onclick="goUpDirectory()">⬆️ Up</button>
+                        </div>
+                    </div>
+                    <div class="file-breadcrumb" id="fileBreadcrumb">/</div>
+                    <div class="file-list" id="fileList">
+                        <div class="empty-state">Loading files...</div>
+                    </div>
+                </div>
+
+                <!-- File Editor Modal -->
+                <div class="modal" id="fileEditorModal">
+                    <div class="modal-content modal-large">
+                        <div class="modal-header">
+                            <h3 id="editorFileName">Edit File</h3>
+                            <button class="btn btn-ghost" onclick="closeFileEditor()">✕</button>
+                        </div>
+                        <textarea class="file-editor" id="fileEditorContent"></textarea>
+                        <div class="modal-footer">
+                            <button class="btn btn-ghost" onclick="closeFileEditor()">Cancel</button>
+                            <button class="btn btn-primary" onclick="saveFile()">💾 Save</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Properties Tab -->
+            <div class="tab-panel" id="tab-properties">
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>Server Properties</h2>
+                        <button class="btn btn-primary" onclick="saveProperties()">💾 Save & Restart</button>
+                    </div>
+                    <div class="properties-grid" id="propertiesGrid">
+                        <div class="empty-state">Loading properties...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Players Tab -->
+            <div class="tab-panel" id="tab-players">
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>Online Players</h2>
+                        <button class="btn btn-ghost" onclick="refreshPlayers()">🔄 Refresh</button>
+                    </div>
+                    <div class="player-list" id="playerList">
+                        <div class="empty-state">Loading players...</div>
+                    </div>
+                </div>
+
+                <div class="panel" style="margin-top: 1rem;">
+                    <div class="panel-header">
+                        <h2>Player Actions</h2>
+                    </div>
+                    <div class="player-actions-grid">
+                        <div class="action-card">
+                            <h4>Op Player</h4>
+                            <div class="control-input-row">
+                                <input type="text" class="input" id="opPlayerName" placeholder="Player name">
+                                <button class="btn btn-primary" onclick="opPlayer()">Op</button>
+                                <button class="btn btn-ghost" onclick="deopPlayer()">Deop</button>
+                            </div>
+                        </div>
+                        <div class="action-card">
+                            <h4>Whitelist</h4>
+                            <div class="control-input-row">
+                                <input type="text" class="input" id="whitelistPlayerName" placeholder="Player name">
+                                <button class="btn btn-success" onclick="whitelistAdd()">Add</button>
+                                <button class="btn btn-danger" onclick="whitelistRemove()">Remove</button>
+                            </div>
+                        </div>
+                        <div class="action-card">
+                            <h4>Kick Player</h4>
+                            <div class="control-input-row">
+                                <input type="text" class="input" id="kickPlayerName" placeholder="Player name">
+                                <button class="btn btn-danger" onclick="kickPlayer()">Kick</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
