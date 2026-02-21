@@ -733,7 +733,7 @@ app.get('/api/tunnel/status', (req, res) => {
             // Parse allocated address from tunnel log output
             // New playit agent might show: "tunnel running, 1 tunnels registered" 
             // but it doesn't always show the public address in the text logs.
-            const addressMatch = logs.match(/([a-zA-Z0-9-]+\.[a-zA-Z0-9-]+\.[a-zA-Z0-9-]+:\d+)/);
+            const addressMatch = logs.match(/([a-zA-Z0-9-]+\.playit\.(gg|link):\d+)/);
 
             if (addressMatch) {
                 return res.json({
