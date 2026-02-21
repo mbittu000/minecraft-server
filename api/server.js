@@ -754,6 +754,17 @@ app.get('/api/tunnel/status', (req, res) => {
     }
 });
 
+// DEBUG
+app.get('/api/debug/tunnel-log', (req, res) => {
+    try {
+        if (!fs.existsSync(TUNNEL_LOG)) return res.send('NO_FILE');
+        const logs = fs.readFileSync(TUNNEL_LOG, 'utf8');
+        res.type('text/plain').send('LOGS START\n' + logs + '\nLOGS END');
+    } catch (e) {
+        res.send('ERROR: ' + e.message);
+    }
+});
+
 // ============================================================
 // START
 // ============================================================
