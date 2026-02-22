@@ -156,11 +156,17 @@
             <!-- Backups Tab -->
             <div class="tab-panel" id="tab-backups">
                 <div class="panel">
-                    <div class="panel-header">
+                    <div class="panel-header" style="flex-wrap: wrap; gap: 10px;">
                         <h2>World Backups</h2>
-                        <button class="btn btn-primary" onclick="createBackup()" id="btnBackup">
-                            📦 Create Backup
-                        </button>
+                        <div style="display: flex; gap: 10px;">
+                            <input type="file" id="backupFileInput" accept=".tar.gz" style="display: none;" onchange="uploadBackup(this)">
+                            <button class="btn btn-ghost" onclick="document.getElementById('backupFileInput').click()" id="btnUploadBackup">
+                                📤 Upload Backup
+                            </button>
+                            <button class="btn btn-primary" onclick="createBackup()" id="btnBackup">
+                                📦 Create Backup
+                            </button>
+                        </div>
                     </div>
                     <div class="backup-list" id="backupList">
                         <div class="empty-state">Loading backups...</div>

@@ -263,6 +263,32 @@ app.post('/api/backup', async (req, res) => {
     }
 });
 
+app.post('/api/backup/upload', upload.single('file'), (req, res) => {
+    if (!req.file) {
+        return res.status(400).json({ error: 'No file uploaded' });
+    }
+
+    const { originalname, path: targetPath } = req.file;
+    if (!originalname.endsWith('.tar.gz')) {
+        try { fs.unlinkSync(targetPath); } catch { }
+        return res.status(400).json({ error: 'File must be a .tar.gz archive' });
+    }
+
+    const fullPath = path.join(BACKUP_DIR, originalname);
+    try {
+        if (!fs.existsSync(BACKUP_DIR)) {
+            fs.mkdirSync(BACKUP_DIR, { recursive: true });
+        }
+
+        // Move the uploaded temp file to the backups directory
+        fs.renameSync(targetPath, fullPath);
+        res.json({ success: true, message: 'Backup successfully imported' });
+    } catch (err) {
+        try { fs.unlinkSync(targetPath); } catch { }
+        res.status(500).json({ error: err.message });
+    }
+});
+
 app.get('/api/backup/list', (req, res) => {
     try {
         if (!fs.existsSync(BACKUP_DIR)) {

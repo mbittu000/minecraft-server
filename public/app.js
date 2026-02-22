@@ -321,8 +321,45 @@ async function createBackup() {
     } catch {
         showToast('Failed to create backup', 'error');
     } finally {
-        btn.disabled = false;
         btn.textContent = '📦 Create Backup';
+    }
+}
+
+async function uploadBackup(input) {
+    if (!input.files || input.files.length === 0) return;
+    const file = input.files[0];
+
+    if (!file.name.endsWith('.tar.gz')) {
+        showToast('Only .tar.gz backup files are supported', 'error');
+        input.value = '';
+        return;
+    }
+
+    const btn = document.getElementById('btnUploadBackup');
+    const originalText = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '⏳ Uploading...';
+
+    const formData = new FormData();
+    formData.append('file', file);
+
+    try {
+        const res = await fetch('/api/backup/upload', {
+            method: 'POST',
+            body: formData
+        });
+        const data = await res.json();
+
+        if (!res.ok) throw new Error(data.error || 'Upload failed');
+
+        showToast('Backup successfully uploaded!', 'success');
+        loadBackups();
+    } catch (err) {
+        showToast(`Upload failed: ${err.message}`, 'error');
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalText;
+        input.value = ''; // Reset input
     }
 }
 
